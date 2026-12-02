@@ -30,6 +30,8 @@
         html { -webkit-font-smoothing: antialiased; }
         :focus-visible { outline: 2px solid rgb(var(--accent)); outline-offset: 2px; }
         input:focus-visible, textarea:focus-visible, select:focus-visible { outline: none; }
+        /* focus parked here by script (dialogs, the observation number) needs no ring */
+        [role="dialog"]:focus, #obs-id-badge:focus { outline: none; }
         .custom-scrollbar::-webkit-scrollbar-thumb { border-radius: 999px; }
         @media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; } }
         ::selection { background: rgb(var(--accent) / 0.25); }
@@ -38,6 +40,109 @@
         @keyframes postpulse{0%{background-color:rgb(var(--accent)/.3)}100%{background-color:transparent}}
         .post-pulse{animation:postpulse 1.2s ease-out;border-radius:.25rem}
         @media (prefers-reduced-motion:reduce){.post-pulse{animation:none}}
+        /* phones: the toast sizes to its text instead of half the screen, long group names hyphenate */
+        #undo-toast { width: max-content; max-width: calc(100vw - 2rem); }
+        #taxa-grid .break-words { -webkit-hyphens: auto; hyphens: auto; }
+        @media (max-width: 639px) {
+            /* the account label gives way first, so the header never pushes the page wider than the screen.
+               !important because the compiled utility classes below come later in the page */
+            header { padding-left: 1rem !important; padding-right: 1rem !important; gap: .75rem; }
+            .header-actions { min-width: 0; gap: .5rem !important; }
+            .header-actions > * { flex-shrink: 0; }
+            .header-actions > .btn-account, .header-actions > #post-badge { flex-shrink: 1; min-width: 0; }
+            #post-badge { overflow: hidden; text-overflow: ellipsis; }
+            #auth-dot { flex-shrink: 0; }
+        }
+        /* touch-only phones have no keyboard, so the shortcut hints only take room */
+        @media (max-width: 639px) and (hover: none) and (pointer: coarse) {
+            .kbd-hint { display: none !important; }
+            p.kbd-hint + p { padding-top: 1rem; border-top: 1px solid rgb(var(--line)); }
+            #custom-taxon-search { padding-right: .75rem; }
+        }
+
+        #session-progress-label { font-family: Seravek, Gill Sans Nova, Ubuntu, Segoe UI, system-ui, sans-serif; }
+        button, [role="button"], a { touch-action: manipulation; }   /* no double-tap zoom on fast taps */
+        #mobile-bar, #sheet-backdrop, #identify-close { display: none; }
+        /* empty queue: nothing to act on, so the actions look and behave disabled */
+        body.queue-empty #taxa-grid button, body.queue-empty .needs-obs { opacity: .4; pointer-events: none; }
+        #empty-state { position: absolute; inset: 0; z-index: 15; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .75rem; padding: 1.5rem; text-align: center; color: #fff; background: #0e0f0d; }
+        #empty-state[hidden] { display: none; }
+        #empty-state .es-title { font-family: Iowan Old Style, Palatino Linotype, URW Palladio L, P052, Georgia, serif; font-size: 1.25rem; font-weight: 600; }
+        #empty-state .es-why { font-size: .8125rem; color: rgb(255 255 255 / .7); max-width: 28rem; }
+        #empty-state .es-actions { display: flex; gap: .5rem; flex-wrap: wrap; justify-content: center; }
+        #empty-state .es-actions button { border-radius: .5rem; padding: .5rem 1rem; font-size: .8125rem; font-weight: 600; min-height: 40px; }
+        #empty-state .es-primary { background: #fff; color: #0e0f0d; }
+        #empty-state .es-secondary { border: 1px solid rgb(255 255 255 / .4); color: #fff; }
+
+        /* laptops and desktops: the photo is sized to the window, so it is the largest thing on screen */
+        @media (min-width: 1024px) {
+            #photo-box { flex: none !important; height: clamp(320px, calc(100vh - 190px), 860px); max-height: none !important; }
+            /* short screens: the group legend is already on every tile, so the panel trims its spacing first */
+            @media (max-height: 820px) {
+                #identify-panel .space-y-5 > :not([hidden]) ~ :not([hidden]) { margin-top: .875rem !important; }
+                #identify-panel .flex-1.p-5 { padding-top: 1rem !important; padding-bottom: 1rem !important; }
+                #taxa-grid > button { padding-top: .375rem !important; padding-bottom: .375rem !important; }
+            }
+        }
+
+        /* phones and small tablets: one screen shows the photo and details; the group picker is a sheet that
+           opens from the bar at the bottom and closes after a choice, so the next photo is always in view */
+        @media (max-width: 1023px) {
+            main { padding-bottom: calc(68px + env(safe-area-inset-bottom)); }
+            main > section:first-child { padding: .75rem !important; }
+            #photo-box { flex: none !important; min-height: 220px !important; max-height: none !important;
+                height: calc(100vh - 272px); height: calc(100dvh - 272px); }
+            main > section:first-child > .mt-4 { margin-top: .75rem !important; }
+            main > section:first-child dl { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; font-size: .8125rem; }
+            main > section:first-child dl > div { padding: .5rem !important; border-bottom-width: 0 !important; min-width: 0; }
+            main > section:first-child dl > div + div { border-left: 1px solid rgb(var(--line)); }
+            main > section:first-child dl dd, main > section:first-child dl dt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+            #mobile-bar { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 35; gap: .5rem;
+                padding: .625rem .75rem calc(.625rem + env(safe-area-inset-bottom)); background: rgb(var(--surface));
+                border-top: 1px solid rgb(var(--line)); }
+            #mobile-bar > button { min-height: 48px; font-size: .9375rem; }
+            #mobile-bar > button:first-child { flex: 1; }
+            #mobile-bar > button:last-child { flex: 2.4; }
+            #identify-panel { position: fixed !important; left: 0; right: 0; bottom: 0; z-index: 40; max-height: 88vh; max-height: 88dvh;
+                border-top: 0 !important; border-radius: 1rem 1rem 0 0; box-shadow: 0 -12px 40px rgb(0 0 0 / .25);
+                transform: translateY(105%); visibility: hidden; transition: transform .22s ease, visibility 0s linear .22s;
+                padding-bottom: env(safe-area-inset-bottom); }
+            body.sheet-open #identify-panel { transform: none; visibility: visible; transition: transform .22s ease; }
+            #identify-panel > .flex-1 { min-height: 0; overscroll-behavior: contain; }
+            #identify-close { display: inline-flex; }
+            #sheet-backdrop { position: fixed; inset: 0; z-index: 39; background: rgb(0 0 0 / .45); }
+            body.sheet-open #sheet-backdrop { display: block; }
+            /* the toast sits above the bar instead of over the buttons */
+            #undo-toast { bottom: calc(76px + env(safe-area-inset-bottom)) !important; }
+            body.sheet-open #undo-toast { bottom: 1rem !important; }
+        }
+
+        /* phones held sideways: the screen is short, so the photo takes what is left after the header and bar */
+        @media (max-width: 1023px) and (orientation: landscape) and (max-height: 500px) {
+            #photo-box { min-height: 160px !important; height: calc(100vh - 164px); height: calc(100dvh - 164px); }
+            #mobile-bar { padding-top: .375rem; padding-bottom: calc(.375rem + env(safe-area-inset-bottom)); }
+            #mobile-bar > button { min-height: 42px; }
+            main { padding-bottom: calc(56px + env(safe-area-inset-bottom)); }
+            header { padding-top: .375rem !important; padding-bottom: .375rem !important; }
+            main > section:first-child > div:first-child { margin-bottom: .375rem !important; }
+            #undo-toast { bottom: calc(62px + env(safe-area-inset-bottom)) !important; }
+        }
+
+        /* touch screens: no zoom when a text box gets focus (iOS zooms below 16px), and bigger tap targets */
+        @media (pointer: coarse) {
+            input, textarea, select, .field { font-size: 16px !important; }
+            #annotation-chips button { min-height: 40px; }
+            [role="dialog"] button[aria-label="Close"], #identify-close { min-width: 44px; min-height: 44px; }
+            header .btn { min-height: 40px; }
+            #undo-toast button { min-height: 44px; padding-left: 1rem; padding-right: 1rem; font-size: .875rem; }
+            #identify-panel .btn { min-height: 40px; }
+        }
+
+        /* dialogs fit the visible screen (landscape phones, Safari toolbars) and scroll inside */
+        [role="dialog"] > div { max-height: calc(100vh - 2rem); max-height: calc(100dvh - 2rem); display: flex; flex-direction: column; }
+        [role="dialog"] > div > * { flex-shrink: 0; }
+        [role="dialog"] > div > .overflow-y-auto { flex: 0 1 auto; min-height: 0; }
+        #image-modal > img { max-height: 92vh; }
     </style>
     <style id="tailwind-compiled">*,:after,:before{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgba(59,130,246,.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/*! tailwindcss v3.4.19 | MIT License | https://tailwindcss.com*/*,:after,:before{box-sizing:border-box;border:0 solid #e5e7eb}:after,:before{--tw-content:""}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;-o-tab-size:4;tab-size:4;font-family:Seravek,Gill Sans Nova,Ubuntu,Segoe UI,system-ui,sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0}fieldset,legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::-moz-placeholder,textarea::-moz-placeholder{opacity:1;color:#9ca3af}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;--tw-text-opacity:1;color:rgb(var(--muted)/var(--tw-text-opacity,1))}.btn{display:inline-flex;align-items:center;gap:.5rem;border-radius:.5rem;border-width:1px;--tw-border-opacity:1;border-color:rgb(var(--line)/var(--tw-border-opacity,1));--tw-bg-opacity:1;background-color:rgb(var(--surface)/var(--tw-bg-opacity,1));padding:.375rem .75rem;font-size:.75rem;line-height:1rem;font-weight:500;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,-webkit-backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter,-webkit-backdrop-filter;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.btn:hover{border-color:rgb(var(--muted)/.4);background-color:rgb(var(--muted)/.1)}.btn:active{--tw-scale-x:0.98;--tw-scale-y:0.98;transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.btn-solid{display:inline-flex;align-items:center;gap:.5rem;border-radius:.5rem;--tw-bg-opacity:1;background-color:rgb(var(--accent)/var(--tw-bg-opacity,1));padding:.5rem 1rem;font-size:.75rem;line-height:1rem;font-weight:600;--tw-text-opacity:1;color:rgb(var(--bg)/var(--tw-text-opacity,1));transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,-webkit-backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter,-webkit-backdrop-filter;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.btn-solid:hover{opacity:.9}.btn-solid:active{--tw-scale-x:0.98;--tw-scale-y:0.98;transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.field{width:100%;border-radius:.5rem;border-width:1px;--tw-border-opacity:1;border-color:rgb(var(--line)/var(--tw-border-opacity,1));--tw-bg-opacity:1;background-color:rgb(var(--bg)/var(--tw-bg-opacity,1));padding:.5rem .75rem;font-size:.875rem;line-height:1.25rem}.field:focus{--tw-border-opacity:1;border-color:rgb(var(--accent)/var(--tw-border-opacity,1));outline:2px solid transparent;outline-offset:2px;--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow,0 0 #0000);--tw-ring-color:rgb(var(--accent)/0.25)}.help{margin-top:.375rem;font-size:.75rem;line-height:1rem;line-height:1.375;--tw-text-opacity:1;color:rgb(var(--muted)/var(--tw-text-opacity,1))}kbd{border-radius:.25rem;border-width:1px;--tw-border-opacity:1;border-color:rgb(var(--line)/var(--tw-border-opacity,1));--tw-bg-opacity:1;background-color:rgb(var(--bg)/var(--tw-bg-opacity,1));padding:.25rem .375rem;font-family:Seravek,Gill Sans Nova,Ubuntu,Segoe UI,system-ui,sans-serif;font-size:11px;font-weight:500;line-height:1;--tw-text-opacity:1;color:rgb(var(--muted)/var(--tw-text-opacity,1))}.card{border-radius:.75rem;border-width:1px;--tw-border-opacity:1;border-color:rgb(var(--line)/var(--tw-border-opacity,1));--tw-bg-opacity:1;background-color:rgb(var(--surface)/var(--tw-bg-opacity,1))}.pointer-events-none{pointer-events:none}.visible{visibility:visible}.static{position:static}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.inset-0{inset:0}.inset-y-0{top:0;bottom:0}.bottom-12{bottom:3rem}.bottom-3{bottom:.75rem}.bottom-6{bottom:1.5rem}.left-0{left:0}.left-1\/2{left:50%}.left-3\.5{left:.875rem}.left-4{left:1rem}.right-0{right:0}.right-2\.5{right:.625rem}.right-4{right:1rem}.top-1\/2{top:50%}.top-16{top:4rem}.top-full{top:100%}.z-10{z-index:10}.z-20{z-index:20}.z-30{z-index:30}.z-50{z-index:50}.-mr-2{margin-right:-.5rem}.mb-1{margin-bottom:.25rem}.mb-1\.5{margin-bottom:.375rem}.mb-2{margin-bottom:.5rem}.mb-2\.5{margin-bottom:.625rem}.mb-3{margin-bottom:.75rem}.ml-0\.5{margin-left:.125rem}.mr-1{margin-right:.25rem}.mr-1\.5{margin-right:.375rem}.mt-0\.5{margin-top:.125rem}.mt-1{margin-top:.25rem}.mt-4{margin-top:1rem}.block{display:block}.inline{display:inline}.flex{display:flex}.inline-flex{display:inline-flex}.table{display:table}.grid{display:grid}.contents{display:contents}.hidden{display:none}.h-1\.5{height:.375rem}.h-2{height:.5rem}.h-3\.5{height:.875rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-7{height:1.75rem}.h-8{height:2rem}.h-full{height:100%}.max-h-24{max-height:6rem}.max-h-48{max-height:12rem}.max-h-64{max-height:16rem}.max-h-\[560px\]{max-height:560px}.max-h-\[65vh\]{max-height:65vh}.max-h-\[70vh\]{max-height:70vh}.max-h-\[92vh\]{max-height:92vh}.max-h-full{max-height:100%}.min-h-\[320px\]{min-height:320px}.w-14{width:3.5rem}.w-2{width:.5rem}.w-3\.5{width:.875rem}.w-4{width:1rem}.w-5{width:1.25rem}.w-7{width:1.75rem}.w-8{width:2rem}.w-\[92\%\]{width:92%}.w-full{width:100%}.min-w-0{min-width:0}.min-w-\[9rem\]{min-width:9rem}.max-w-\[10rem\]{max-width:10rem}.max-w-\[55\%\]{max-width:55%}.max-w-\[92vw\]{max-width:92vw}.max-w-full{max-width:100%}.max-w-lg{max-width:32rem}.max-w-md{max-width:28rem}.flex-1{flex:1 1 0%}.flex-none{flex:none}.flex-shrink{flex-shrink:1}.shrink-0{flex-shrink:0}.-translate-x-1\/2{--tw-translate-x:-50%}.-translate-x-1\/2,.-translate-y-1\/2{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.-translate-y-1\/2{--tw-translate-y:-50%}.translate-y-10{--tw-translate-y:2.5rem}.-rotate-90,.translate-y-10{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.-rotate-90{--tw-rotate:-90deg}.transform{transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@keyframes pulse{50%{opacity:.5}}.animate-pulse{animation:pulse 2s cubic-bezier(.4,0,.6,1) infinite}.cursor-pointer{cursor:pointer}.cursor-text{cursor:text}.cursor-zoom-in{cursor:zoom-in}.cursor-zoom-out{cursor:zoom-out}.resize-none{resize:none}.grid-cols-1{grid-template-columns:repeat(1,minmax(0,1fr))}.grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.items-baseline{align-items:baseline}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1\.5{gap:.375rem}.gap-2{gap:.5rem}.gap-2\.5{gap:.625rem}.gap-3{gap:.75rem}.gap-4{gap:1rem}.gap-x-3{-moz-column-gap:.75rem;column-gap:.75rem}.gap-x-6{-moz-column-gap:1.5rem;column-gap:1.5rem}.gap-y-1\.5{row-gap:.375rem}.space-x-1\.5>:not([hidden])~:not([hidden]){--tw-space-x-reverse:0;margin-right:calc(.375rem*var(--tw-space-x-reverse));margin-left:calc(.375rem*(1 - var(--tw-space-x-reverse)))}.space-y-1\.5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.375rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.375rem*var(--tw-space-y-reverse))}.space-y-2>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.5rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.5rem*var(--tw-space-y-reverse))}.space-y-2\.5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(.625rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(.625rem*var(--tw-space-y-reverse))}.space-y-4>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem*var(--tw-space-y-reverse))}.space-y-5>:not([hidden])~:not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.25rem*(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.25rem*var(--tw-space-y-reverse))}.divide-y>:not([hidden])~:not([hidden]){--tw-divide-y-reverse:0;border-top-width:calc(1px*(1 - var(--tw-divide-y-reverse)));border-bottom-width:calc(1px*var(--tw-divide-y-reverse))}.divide-line>:not([hidden])~:not([hidden]){--tw-divide-opacity:1;border-color:rgb(var(--line)/var(--tw-divide-opacity,1))}.overflow-hidden{overflow:hidden}.overflow-y-auto{overflow-y:auto}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.whitespace-pre-line{white-space:pre-line}.break-words{overflow-wrap:break-word}.rounded{border-radius:.25rem}.rounded-2xl{border-radius:1rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:.5rem}.rounded-md{border-radius:.375rem}.rounded-xl{border-radius:.75rem}.rounded-r-lg{border-top-right-radius:.5rem;border-bottom-right-radius:.5rem}.border{border-width:1px}.border-b{border-bottom-width:1px}.border-l-2{border-left-width:2px}.border-r{border-right-width:1px}.border-t{border-top-width:1px}.border-accent{--tw-border-opacity:1;border-color:rgb(var(--accent)/var(--tw-border-opacity,1))}.border-bg\/30{border-color:rgb(var(--bg)/.3)}.border-danger{--tw-border-opacity:1;border-color:rgb(var(--danger)/var(--tw-border-opacity,1))}.border-danger\/40{border-color:rgb(var(--danger)/.4)}.border-line{--tw-border-opacity:1;border-color:rgb(var(--line)/var(--tw-border-opacity,1))}.border-white\/40{border-color:hsla(0,0%,100%,.4)}.bg-\[\#0e0f0d\]{--tw-bg-opacity:1;background-color:rgb(14 15 13/var(--tw-bg-opacity,1))}.bg-\[\#0e0f0d\]\/85{background-color:rgba(14,15,13,.85)}.bg-accent{--tw-bg-opacity:1;background-color:rgb(var(--accent)/var(--tw-bg-opacity,1))}.bg-amber-500{--tw-bg-opacity:1;background-color:rgb(245 158 11/var(--tw-bg-opacity,1))}.bg-bg{--tw-bg-opacity:1;background-color:rgb(var(--bg)/var(--tw-bg-opacity,1))}.bg-bg\/50{background-color:rgb(var(--bg)/.5)}.bg-black\/50{background-color:rgba(0,0,0,.5)}.bg-black\/60{background-color:rgba(0,0,0,.6)}.bg-black\/75{background-color:rgba(0,0,0,.75)}.bg-black\/90{background-color:rgba(0,0,0,.9)}.bg-cyan-600{--tw-bg-opacity:1;background-color:rgb(8 145 178/var(--tw-bg-opacity,1))}.bg-danger{--tw-bg-opacity:1;background-color:rgb(var(--danger)/var(--tw-bg-opacity,1))}.bg-danger\/5{background-color:rgb(var(--danger)/.05)}.bg-fg{--tw-bg-opacity:1;background-color:rgb(var(--fg)/var(--tw-bg-opacity,1))}.bg-lime-600{--tw-bg-opacity:1;background-color:rgb(101 163 13/var(--tw-bg-opacity,1))}.bg-muted\/15{background-color:rgb(var(--muted)/.15)}.bg-muted\/20{background-color:rgb(var(--muted)/.2)}.bg-orange-500{--tw-bg-opacity:1;background-color:rgb(249 115 22/var(--tw-bg-opacity,1))}.bg-purple-500{--tw-bg-opacity:1;background-color:rgb(168 85 247/var(--tw-bg-opacity,1))}.bg-red-500{--tw-bg-opacity:1;background-color:rgb(239 68 68/var(--tw-bg-opacity,1))}.bg-sky-500{--tw-bg-opacity:1;background-color:rgb(14 165 233/var(--tw-bg-opacity,1))}.bg-slate-500{--tw-bg-opacity:1;background-color:rgb(100 116 139/var(--tw-bg-opacity,1))}.bg-surface{--tw-bg-opacity:1;background-color:rgb(var(--surface)/var(--tw-bg-opacity,1))}.bg-teal-500{--tw-bg-opacity:1;background-color:rgb(20 184 166/var(--tw-bg-opacity,1))}.bg-transparent{background-color:transparent}.from-black\/40{--tw-gradient-from:rgba(0,0,0,.4) var(--tw-gradient-from-position);--tw-gradient-to:transparent var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from),var(--tw-gradient-to)}.to-transparent{--tw-gradient-to:transparent var(--tw-gradient-to-position)}.fill-none{fill:none}.object-contain{-o-object-fit:contain;object-fit:contain}.object-cover{-o-object-fit:cover;object-fit:cover}.p-2\.5{padding:.625rem}.p-3\.5{padding:.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.px-1{padding-left:.25rem;padding-right:.25rem}.px-1\.5{padding-left:.375rem;padding-right:.375rem}.px-2{padding-left:.5rem;padding-right:.5rem}.px-2\.5{padding-left:.625rem;padding-right:.625rem}.px-3{padding-left:.75rem;padding-right:.75rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.py-0\.5{padding-top:.125rem;padding-bottom:.125rem}.py-1{padding-top:.25rem;padding-bottom:.25rem}.py-1\.5{padding-top:.375rem;padding-bottom:.375rem}.py-2{padding-top:.5rem;padding-bottom:.5rem}.py-2\.5{padding-top:.625rem;padding-bottom:.625rem}.py-3{padding-top:.75rem;padding-bottom:.75rem}.py-3\.5{padding-top:.875rem;padding-bottom:.875rem}.py-4{padding-top:1rem}.pb-4,.py-4{padding-bottom:1rem}.pl-1\.5{padding-left:.375rem}.pl-2\.5{padding-left:.625rem}.pl-3{padding-left:.75rem}.pl-4{padding-left:1rem}.pl-6{padding-left:1.5rem}.pl-9{padding-left:2.25rem}.pr-1{padding-right:.25rem}.pr-10{padding-right:2.5rem}.pr-2{padding-right:.5rem}.pr-2\.5{padding-right:.625rem}.pr-3{padding-right:.75rem}.pt-3\.5{padding-top:.875rem}.pt-4{padding-top:1rem}.text-left{text-align:left}.text-right{text-align:right}.font-serif{font-family:Iowan Old Style,Palatino Linotype,URW Palladio L,P052,Georgia,serif}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-\[13px\]{font-size:13px}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:.75rem;line-height:1rem}.font-medium{font-weight:500}.font-normal{font-weight:400}.font-semibold{font-weight:600}.normal-case{text-transform:none}.tabular-nums{--tw-numeric-spacing:tabular-nums;font-variant-numeric:var(--tw-ordinal) var(--tw-slashed-zero) var(--tw-numeric-figure) var(--tw-numeric-spacing) var(--tw-numeric-fraction)}.leading-none{line-height:1}.leading-relaxed{line-height:1.625}.leading-snug{line-height:1.375}.leading-tight{line-height:1.25}.tracking-normal{letter-spacing:0}.text-accent{--tw-text-opacity:1;color:rgb(var(--accent)/var(--tw-text-opacity,1))}.text-amber-500{--tw-text-opacity:1;color:rgb(245 158 11/var(--tw-text-opacity,1))}.text-bg{--tw-text-opacity:1;color:rgb(var(--bg)/var(--tw-text-opacity,1))}.text-danger{--tw-text-opacity:1;color:rgb(var(--danger)/var(--tw-text-opacity,1))}.text-fg{--tw-text-opacity:1;color:rgb(var(--fg)/var(--tw-text-opacity,1))}.text-muted{--tw-text-opacity:1;color:rgb(var(--muted)/var(--tw-text-opacity,1))}.text-rose-500{--tw-text-opacity:1;color:rgb(244 63 94/var(--tw-text-opacity,1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.text-white\/60{color:hsla(0,0%,100%,.6)}.text-white\/80{color:hsla(0,0%,100%,.8)}.antialiased{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}.accent-\[rgb\(var\(--accent\)\)\]{accent-color:rgb(var(--accent))}.opacity-0{opacity:0}.opacity-100{opacity:1}.opacity-20{opacity:.2}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgba(0,0,0,.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color)}.shadow-2xl,.shadow-xl{box-shadow:var(--tw-ring-offset-shadow,0 0 #0000),var(--tw-ring-shadow,0 0 #0000),var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgba(0,0,0,.1),0 8px 10px -6px rgba(0,0,0,.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color),0 8px 10px -6px var(--tw-shadow-color)}.outline{outline-style:solid}.filter{filter:var(--tw-blur) var(--tw-brightness) var(--tw-contrast) var(--tw-grayscale) var(--tw-hue-rotate) var(--tw-invert) var(--tw-saturate) var(--tw-sepia) var(--tw-drop-shadow)}.backdrop-blur{--tw-backdrop-blur:blur(8px)}.backdrop-blur,.backdrop-blur-sm{-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.backdrop-blur-sm{--tw-backdrop-blur:blur(4px)}.transition{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,-webkit-backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter;transition-property:color,background-color,border-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter,-webkit-backdrop-filter;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.transition-colors{transition-property:color,background-color,border-color,text-decoration-color,fill,stroke;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.transition-opacity{transition-property:opacity;transition-timing-function:cubic-bezier(.4,0,.2,1);transition-duration:.15s}.duration-1000{transition-duration:1s}.duration-300{transition-duration:.3s}.last\:border-0:last-child{border-width:0}.focus-within\:border-accent:focus-within{--tw-border-opacity:1;border-color:rgb(var(--accent)/var(--tw-border-opacity,1))}.focus-within\:ring-1:focus-within{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(1px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow),var(--tw-ring-shadow),var(--tw-shadow,0 0 #0000)}.focus-within\:ring-accent:focus-within{--tw-ring-opacity:1;--tw-ring-color:rgb(var(--accent)/var(--tw-ring-opacity,1))}.hover\:border-accent\/60:hover{border-color:rgb(var(--accent)/.6)}.hover\:border-danger:hover{--tw-border-opacity:1;border-color:rgb(var(--danger)/var(--tw-border-opacity,1))}.hover\:bg-accent\/5:hover{background-color:rgb(var(--accent)/.05)}.hover\:bg-bg:hover{--tw-bg-opacity:1;background-color:rgb(var(--bg)/var(--tw-bg-opacity,1))}.hover\:bg-muted\/10:hover{background-color:rgb(var(--muted)/.1)}.hover\:bg-white:hover{--tw-bg-opacity:1;background-color:rgb(255 255 255/var(--tw-bg-opacity,1))}.hover\:bg-gradient-to-l:hover{background-image:linear-gradient(to left,var(--tw-gradient-stops))}.hover\:bg-gradient-to-r:hover{background-image:linear-gradient(to right,var(--tw-gradient-stops))}.hover\:text-black:hover{--tw-text-opacity:1;color:rgb(0 0 0/var(--tw-text-opacity,1))}.hover\:text-danger:hover{--tw-text-opacity:1;color:rgb(var(--danger)/var(--tw-text-opacity,1))}.hover\:text-fg:hover{--tw-text-opacity:1;color:rgb(var(--fg)/var(--tw-text-opacity,1))}.hover\:text-white:hover{--tw-text-opacity:1;color:rgb(255 255 255/var(--tw-text-opacity,1))}.hover\:underline:hover{text-decoration-line:underline}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.focus-visible\:opacity-100:focus-visible{opacity:1}.active\:scale-\[0\.98\]:active{--tw-scale-x:0.98;--tw-scale-y:0.98;transform:translate(var(--tw-translate-x),var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.dark\:block:is(.dark *){display:block}.dark\:hidden:is(.dark *){display:none}@media (min-width:640px){.sm\:flex{display:flex}.sm\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.sm\:grid-cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.sm\:border-b-0{border-bottom-width:0}.sm\:border-l{border-left-width:1px}}@media (min-width:1024px){.lg\:h-full{height:100%}.lg\:w-2\/5{width:40%}.lg\:w-3\/5{width:60%}.lg\:flex-1{flex:1 1 0%}.lg\:flex-row{flex-direction:row}.lg\:overflow-hidden{overflow:hidden}.lg\:overflow-y-auto{overflow-y:auto}.lg\:border-r{border-right-width:1px}.lg\:border-t-0{border-top-width:0}.lg\:p-6{padding:1.5rem}.lg\:opacity-0{opacity:0}.group:hover .lg\:group-hover\:opacity-100{opacity:1}}@media (min-width:1280px){.xl\:w-1\/3{width:33.333333%}.xl\:w-2\/3{width:66.666667%}}</style>
 </head>
@@ -48,13 +153,13 @@
     <header class="border-b border-line bg-surface px-5 py-2.5 flex items-center justify-between shrink-0">
         <h1 class="flex items-center gap-2 font-serif text-xl font-semibold leading-none"><svg viewBox="0 0 24 24" class="w-5 h-5 text-accent" aria-hidden="true"><path d="M5 19C5 10 10 4 20 4c0 10-6 15-15 15Z" fill="currentColor"/><path d="M5 19 15 9" stroke="rgb(var(--bg))" stroke-width="1.5" stroke-linecap="round" fill="none"/></svg>iNatSort</h1>
 
-        <div class="flex items-center gap-3">
+        <div class="header-actions flex items-center gap-3">
             <span id="post-badge" role="status" aria-live="polite" class="post-badge hidden"></span>
             <div class="hidden sm:flex items-center gap-4 text-xs text-muted pr-3 mr-1 border-r border-line">
                 <span title="Observations seen (stored locally)">seen <strong id="stat-triaged" class="text-fg font-medium">0</strong></span>
                 <span title="IDs and data quality votes posted from this browser">posted <strong id="stat-streak" class="text-fg font-medium">0</strong></span>
             </div>
-            <button onclick="openSettingsModal()" class="btn" title="Settings" aria-label="Settings and account">
+            <button onclick="openSettingsModal()" class="btn btn-account" title="Settings" aria-label="Settings and account">
                 <span class="w-2 h-2 rounded-full bg-accent" id="auth-dot"></span>
                 <span id="auth-label" class="max-w-[10rem] truncate">Connecting...</span>
                 <svg class="ic text-muted" aria-hidden="true"><use href="#i-sliders"/></svg>
@@ -72,38 +177,46 @@
 
             <div class="flex items-center justify-between gap-3 mb-3 text-sm">
                 <div class="flex items-baseline gap-2.5 min-w-0">
-                    <span id="obs-id-badge" class="font-serif text-lg font-semibold text-fg">#------</span>
+                    <span id="obs-id-badge" tabindex="-1" class="font-serif text-lg font-semibold text-fg">#------</span>
                     <span id="obs-user" class="text-muted text-xs truncate">Loading...</span>
                 </div>
                 <a id="obs-inat-link" href="#" target="_blank" rel="noopener noreferrer" class="text-accent hover:underline shrink-0 text-xs font-medium">Open on iNat <svg class="ic text-[10px] ml-0.5" aria-hidden="true"><use href="#i-arrow-up-right-from-square"/></svg></a>
             </div>
 
-            <div class="relative bg-[#0e0f0d] rounded-xl overflow-hidden flex-1 min-h-[320px] max-h-[560px] flex items-center justify-center group">
+            <div id="photo-box" class="relative bg-[#0e0f0d] rounded-xl overflow-hidden flex-1 min-h-[320px] max-h-[560px] flex items-center justify-center group">
+                <div id="empty-state" hidden>
+                    <p class="es-title" id="empty-title">Nothing left to sort</p>
+                    <p class="es-why" id="empty-why"></p>
+                    <div class="es-actions">
+                        <button class="es-primary" onclick="refreshQueue()">Refresh</button>
+                        <button class="es-secondary" onclick="openSettingsModal()">Change filters</button>
+                    </div>
+                </div>
                 <div id="carousel-loader" class="absolute inset-0 flex items-center justify-center bg-[#0e0f0d]/85 z-10">
                     <span class="text-xs text-white/60 animate-pulse">Loading...</span>
                 </div>
 
-                <img id="carousel-img" src="" alt="Observation photo" class="max-h-full max-w-full object-contain cursor-zoom-in" onclick="openImageModal()">
+                <img id="carousel-img" src="" alt="Observation photo" tabindex="0" role="button" aria-label="Observation photo: press Enter to zoom" class="max-h-full max-w-full object-contain cursor-zoom-in" onclick="openImageModal()" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openImageModal(); }">
 
                 <div id="audio-container" class="hidden absolute bottom-12 left-4 right-4 bg-black/75 backdrop-blur rounded-lg p-2.5 flex items-center gap-3 z-10 text-white">
-                    <button onclick="toggleAudio()" class="w-8 h-8 rounded-full border border-white/40 flex items-center justify-center hover:bg-white hover:text-black transition-colors">
+                    <button onclick="toggleAudio()" aria-label="Play or pause the sound recording" class="w-8 h-8 rounded-full border border-white/40 flex items-center justify-center hover:bg-white hover:text-black transition-colors">
                         <svg class="ic text-xs" id="audio-icon" aria-hidden="true"><use href="#i-play"/></svg>
                     </button>
                     <span class="text-xs text-white/80">Sound recording</span>
                     <audio id="obs-audio" src="" preload="none"></audio>
                 </div>
 
-                <button onclick="prevPhoto()" aria-label="Previous photo" class="absolute left-0 inset-y-0 w-14 text-white/80 hover:text-white hover:bg-gradient-to-r from-black/40 to-transparent flex items-center justify-center opacity-100 lg:opacity-0 lg:group-hover:opacity-100 focus-visible:opacity-100 transition-opacity">
+                <button onclick="prevPhoto()" aria-label="Previous photo" title="Previous photo (←)" class="absolute left-0 inset-y-0 w-14 text-white/80 hover:text-white hover:bg-gradient-to-r from-black/40 to-transparent flex items-center justify-center opacity-100 lg:opacity-0 lg:group-hover:opacity-100 focus-visible:opacity-100 transition-opacity">
                     <svg class="ic" aria-hidden="true"><use href="#i-chevron-left"/></svg>
                 </button>
-                <button onclick="nextPhoto()" aria-label="Next photo" class="absolute right-0 inset-y-0 w-14 text-white/80 hover:text-white hover:bg-gradient-to-l from-black/40 to-transparent flex items-center justify-center opacity-100 lg:opacity-0 lg:group-hover:opacity-100 focus-visible:opacity-100 transition-opacity">
+                <button onclick="nextPhoto()" aria-label="Next photo" title="Next photo (→)" class="absolute right-0 inset-y-0 w-14 text-white/80 hover:text-white hover:bg-gradient-to-l from-black/40 to-transparent flex items-center justify-center opacity-100 lg:opacity-0 lg:group-hover:opacity-100 focus-visible:opacity-100 transition-opacity">
                     <svg class="ic" aria-hidden="true"><use href="#i-chevron-right"/></svg>
                 </button>
 
                 <div id="photo-counter" class="absolute bottom-3 left-1/2 -translate-x-1/2 px-2.5 py-0.5 bg-black/60 backdrop-blur rounded-full text-white text-xs tabular-nums">1 / 1</div>
             </div>
 
-            <div class="mt-4 pb-4 space-y-4 text-sm">
+            <div id="obs-details" class="mt-4 pb-4 space-y-4 text-sm">
                 <dl class="card grid grid-cols-1 sm:grid-cols-3 px-1">
                     <div class="py-3 px-3 border-b sm:border-b-0 border-line">
                         <dt class="label mb-1">Observed</dt>
@@ -150,18 +263,18 @@
             </div>
         </section>
 
-        <section class="w-full lg:w-2/5 xl:w-1/3 bg-surface flex flex-col flex-none lg:h-full lg:overflow-hidden border-t border-line lg:border-t-0">
+        <div id="sheet-backdrop" onclick="closeIdentifySheet()" aria-hidden="true"></div>
+        <section id="identify-panel" aria-label="Identify" class="w-full lg:w-2/5 xl:w-1/3 bg-surface flex flex-col flex-none lg:h-full lg:overflow-hidden border-t border-line lg:border-t-0">
 
             <div class="px-5 py-3.5 border-b border-line flex items-center justify-between">
-                <h2 class="font-serif text-xl font-semibold">Identify</h2>
-                <button onclick="skipObservation()" class="btn" title="Skip (S)">Skip <kbd>S</kbd></button>
+                <h2 class="font-serif text-xl font-semibold flex items-baseline gap-2.5">Identify <span id="session-progress-label" class="font-sans text-xs font-normal text-muted tabular-nums" title="Done in this batch">0 / 0</span></h2>
+                <div class="flex items-center gap-2">
+                    <button onclick="skipObservation()" class="needs-obs btn" title="Skip (S)">Skip <kbd class="kbd-hint">S</kbd></button>
+                    <button id="identify-close" onclick="closeIdentifySheet()" class="btn px-2.5" aria-label="Close" title="Close (Esc)"><svg class="ic" aria-hidden="true"><use href="#i-xmark"/></svg></button>
+                </div>
             </div>
 
-            <div class="px-5 pt-3.5">
-                <div class="flex items-center justify-between text-xs text-muted mb-1.5">
-                    <span>This batch</span>
-                    <span id="session-progress-label" class="tabular-nums">0 / 0</span>
-                </div>
+            <div class="px-5 pt-3">
                 <div class="h-1.5 bg-bg rounded-full overflow-hidden">
                     <div id="session-progress-bar" class="h-full bg-accent rounded-full transition-all duration-300" style="width:0%"></div>
                 </div>
@@ -169,11 +282,11 @@
 
             <div class="flex-1 p-5 overflow-y-auto custom-scrollbar space-y-5">
 
-                <div class="relative">
+                <div id="taxon-search-combo" class="relative">
                     <svg class="ic absolute left-3.5 top-1/2 -translate-y-1/2 text-muted text-xs pointer-events-none" aria-hidden="true"><use href="#i-magnifying-glass"/></svg>
-                    <input type="text" id="custom-taxon-search" oninput="handleTaxonSearch(this.value)" placeholder="Search any taxon..." class="field pl-9 pr-10">
-                    <kbd class="absolute right-2.5 top-1/2 -translate-y-1/2">C</kbd>
-                    <div id="taxon-search-results" class="hidden absolute left-0 right-0 top-full mt-1 bg-surface border border-line rounded-lg shadow-xl z-30 max-h-64 overflow-y-auto custom-scrollbar"></div>
+                    <input type="text" id="custom-taxon-search" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search" oninput="handleTaxonSearch(this.value)" onkeydown="taxonSearchKeydown(event)" placeholder="Search any taxon..." aria-label="Search any taxon (C)" aria-controls="taxon-search-results" autocomplete="off" class="field pl-9 pr-10">
+                    <kbd class="kbd-hint absolute right-2.5 top-1/2 -translate-y-1/2">C</kbd>
+                    <div id="taxon-search-results" onkeydown="taxonSearchKeydown(event)" class="hidden absolute left-0 right-0 top-full mt-1 bg-surface border border-line rounded-lg shadow-xl z-30 max-h-64 overflow-y-auto custom-scrollbar"></div>
                 </div>
 
                 <div>
@@ -189,8 +302,8 @@
                 <div>
                     <span class="label block mb-2">Other</span>
                     <div class="grid grid-cols-2 gap-2">
-                        <button onclick="handleSpecialAction('no_organism')" class="btn justify-center py-2.5" title="Data quality vote: No, this does not show evidence of an organism (N)">No organism visible</button>
-                        <button onclick="handleSpecialAction('cultivated')" class="btn justify-center py-2.5" title="Data quality vote: No, the organism is not wild/naturalized (P)">Captive / cultivated</button>
+                        <button onclick="handleSpecialAction('no_organism')" class="needs-obs btn justify-center py-2.5" title="Data quality vote: No, this does not show evidence of an organism (N)">No organism visible <kbd class="kbd-hint">N</kbd></button>
+                        <button onclick="handleSpecialAction('cultivated')" class="needs-obs btn justify-center py-2.5" title="Data quality vote: No, the organism is not wild/naturalized (P)">Captive / cultivated <kbd class="kbd-hint">P</kbd></button>
                     </div>
                 </div>
 
@@ -202,8 +315,8 @@
                     </button>
                 </div>
 
-                <p class="text-xs text-muted flex flex-wrap items-center gap-x-3 gap-y-1.5 pt-4 border-t border-line">
-                    <span class="inline-flex items-center gap-1.5"><kbd>0-9</kbd> group</span><span class="inline-flex items-center gap-1.5"><kbd>S</kbd> skip</span><span class="inline-flex items-center gap-1.5"><kbd>Z</kbd> undo</span><span class="inline-flex items-center gap-1.5"><kbd>C</kbd> search</span><span class="inline-flex items-center gap-1.5"><kbd>N</kbd> no organism</span><span class="inline-flex items-center gap-1.5"><kbd>P</kbd> captive</span>
+                <p class="kbd-hint text-xs text-muted flex flex-wrap items-center gap-x-3 gap-y-1.5 pt-4 border-t border-line">
+                    <span class="inline-flex items-center gap-1.5"><kbd>0-9</kbd> group</span><span class="inline-flex items-center gap-1.5"><kbd>S</kbd> skip</span><span class="inline-flex items-center gap-1.5"><kbd>Z</kbd> undo</span><span class="inline-flex items-center gap-1.5"><kbd>C</kbd> search</span><span class="inline-flex items-center gap-1.5"><kbd>N</kbd> no organism</span><span class="inline-flex items-center gap-1.5"><kbd>P</kbd> captive</span><span class="inline-flex items-center gap-1.5"><kbd>←</kbd><kbd>→</kbd> photos</span><span class="inline-flex items-center gap-1.5"><kbd>Esc</kbd> close</span>
                 </p>
                 <p class="text-xs text-muted flex flex-wrap items-center gap-x-3 gap-y-1.5">
                     <button onclick="openAgreement(false)" class="text-accent hover:underline">Usage agreement</button>
@@ -245,7 +358,7 @@
                         <label for="input-api-token" class="label">API token</label>
                         <a href="https://www.inaturalist.org/users/api_token" target="_blank" rel="noopener noreferrer" class="text-xs text-accent hover:underline">Get token ↗</a>
                     </div>
-                    <textarea id="input-api-token" rows="3" placeholder="Paste the token or the full JSON" class="field resize-none"></textarea>
+                    <textarea id="input-api-token" autocapitalize="off" autocorrect="off" spellcheck="false" rows="3" placeholder="Paste the token or the full JSON" class="field resize-none"></textarea>
                     <p class="help">Expires after 24 hours and stays on this device. Without it you can browse but not post IDs.</p>
                 </div>
 
@@ -268,7 +381,7 @@
                     <label for="input-place" class="label block mb-1.5">Places</label>
                     <div class="field flex flex-wrap items-center gap-1.5 cursor-text focus-within:border-accent focus-within:ring-1 focus-within:ring-accent" onclick="document.getElementById('input-place').focus()">
                         <span id="place-chips" class="contents"></span>
-                        <input type="text" id="input-place" placeholder="Anywhere" autocomplete="off" oninput="showPlaceDropdown()" onfocus="showPlaceDropdown()" onkeydown="placeKeydown(event)" class="flex-1 min-w-[9rem] bg-transparent text-sm focus:outline-none">
+                        <input type="text" id="input-place" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Anywhere" autocomplete="off" oninput="showPlaceDropdown()" onfocus="showPlaceDropdown()" onkeydown="placeKeydown(event)" class="flex-1 min-w-[9rem] bg-transparent text-sm focus:outline-none">
                     </div>
                     <div id="place-dropdown" class="hidden absolute left-0 right-0 z-20 mt-1 bg-surface border border-line rounded-lg shadow-xl max-h-64 overflow-y-auto custom-scrollbar"></div>
                     <p class="help">Leave empty for observations from anywhere. Type a place name or ID, or pick a common place.</p>
@@ -283,7 +396,7 @@
                         <div id="set-taxon-chosen" class="px-3 py-2 border border-line bg-bg rounded-lg text-xs text-muted">No taxon chosen yet</div>
                         <select id="set-taxon-presets" onchange="choosePresetTaxon(this)" class="field"><option value="">Pick from your groups...</option></select>
                         <div class="relative">
-                            <input type="text" id="input-set-taxon" placeholder="Search any taxon by common or scientific name" autocomplete="off" oninput="handleSetTaxonSearch(this.value)" class="field">
+                            <input type="text" id="input-set-taxon" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search" placeholder="Search any taxon by common or scientific name" autocomplete="off" oninput="handleSetTaxonSearch(this.value)" class="field">
                             <div id="set-taxon-results" class="hidden absolute left-0 right-0 z-10 mt-1 bg-surface border border-line rounded-lg shadow-xl max-h-48 overflow-y-auto"></div>
                         </div>
                         <p id="set-taxon-error" class="hidden text-danger"></p>
@@ -307,8 +420,8 @@
         </div>
     </div>
 
-    <div id="image-modal" role="dialog" aria-modal="true" aria-label="Zoomed photo" class="fixed inset-0 bg-black/90 z-50 hidden flex items-center justify-center p-4 cursor-zoom-out" onclick="closeModal('image-modal')">
-        <img id="modal-zoomed-img" src="" class="max-h-[92vh] max-w-[92vw] object-contain">
+    <div id="image-modal" role="dialog" aria-modal="true" aria-label="Zoomed photo" tabindex="-1" class="fixed inset-0 bg-black/90 z-50 hidden flex items-center justify-center p-4 cursor-zoom-out" onclick="closeModal('image-modal')">
+        <img id="modal-zoomed-img" src="" alt="Observation photo, zoomed" class="max-h-[92vh] max-w-[92vw] object-contain">
     </div>
 
         <div id="posts-modal" role="dialog" aria-modal="true" aria-labelledby="posts-title" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4" onclick="if (event.target === this) closeModal('posts-modal')">
@@ -328,7 +441,7 @@
         </div>
     </div>
 
-    <div id="agreement-modal" role="dialog" aria-modal="true" aria-labelledby="agreement-title" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div id="agreement-modal" role="dialog" aria-modal="true" aria-labelledby="agreement-title" tabindex="-1" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
         <div class="bg-surface max-w-lg w-full border border-line rounded-2xl shadow-2xl overflow-hidden">
             <div class="px-5 py-4 border-b border-line flex items-center justify-between">
                 <h3 id="agreement-title" class="font-serif text-lg font-semibold">Before you start</h3>
@@ -357,6 +470,12 @@
         </div>
     </div>
 
+    <!-- phones and small tablets: the photo gets the screen, and the group picker opens from this bar -->
+    <div id="mobile-bar">
+        <button onclick="skipObservation()" class="needs-obs btn justify-center">Skip</button>
+        <button id="identify-open" onclick="openIdentifySheet()" class="needs-obs btn-solid justify-center" aria-controls="identify-panel" aria-expanded="false">Identify</button>
+    </div>
+
     <!-- last in the page, so notices and the undo toast stay above every dialog -->
     <div id="notice" class="hidden" role="alert"></div>
 
@@ -369,7 +488,7 @@
             <span id="undo-countdown" class="absolute text-xs">6</span>
         </div>
         <p id="undo-toast-text" class="text-xs"></p>
-        <button onclick="triggerUndo()" class="px-3 py-1.5 border border-bg/30 rounded-lg hover:bg-bg hover:text-fg text-xs font-medium transition-colors">Undo</button>
+        <button onclick="triggerUndo()" title="Undo (Z)" class="px-3 py-1.5 border border-bg/30 rounded-lg hover:bg-bg hover:text-fg text-xs font-medium transition-colors">Undo</button>
     </div>
 
 <script>
@@ -606,12 +725,16 @@
             window.addEventListener('keydown', handleKeyPress);
             // post a pending vote if the tab is closed inside the undo window
             window.addEventListener('pagehide', flushPendingSubmission);
+            // phones often freeze a hidden tab and later throw it away without a pagehide, so a post waiting in
+            // the undo window is sent as soon as the page is hidden (switching apps, Open on iNaturalist, locking)
+            document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushPendingSubmission(); });
             window.addEventListener('online', resumeOutbox);
             startTaxaResolution();
             window.addEventListener('online', () => {
                 placeVerifyTried = false;
                 if (taxaChecked) resumeTaxaResolution(); else startTaxaResolution();   // run the check that was skipped offline
             });
+            recoverPending();
             resumeOutbox();
             loadTermLabels();
             const ack = store.getJson('inat_ack', null, isPlainObject);   // unreadable means ask again
@@ -674,10 +797,10 @@
                     </div>
                     <div class="flex-1 min-w-0">
                         <span class="font-semibold text-[13px] leading-tight text-fg block break-words">${g.name}</span>
-                        <span class="text-[11px] text-muted block">${g.sub.length ? g.sub.length + ' sub-groups' : 'Direct ID'}</span>
                     </div>
-                    <kbd class="shrink-0">${g.key}</kbd>
+                    <kbd class="kbd-hint shrink-0">${g.key}</kbd>
                 `;
+                btn.title = g.sub.length ? `${g.name}: choose from ${g.sub.length} sub-groups (${g.key})` : `${g.name} (${g.key})`;
                 btn.onclick = () => handleGroupClick(g);
                 grid.appendChild(btn);
             });
@@ -704,7 +827,6 @@
         }
 
         function openSubModal(group) {
-            const modal = document.getElementById('sub-modal');
             const title = document.getElementById('sub-modal-title');
             const list = document.getElementById('sub-modal-list');
 
@@ -713,6 +835,7 @@
 
             const btnGeneral = document.createElement('button');
             btnGeneral.className = `w-full text-left px-5 py-3 hover:bg-accent/5 transition-colors flex items-center justify-between gap-3`;
+            btnGeneral.dataset.row = '';
             btnGeneral.innerHTML = subRowHtml(group.generalName || 'General ' + group.name, group.sci);
             btnGeneral.onclick = () => {
                 closeModal('sub-modal');
@@ -723,6 +846,7 @@
             group.sub.forEach(sub => {
                 const btnSub = document.createElement('button');
                 btnSub.className = `w-full text-left px-5 py-3 hover:bg-accent/5 transition-colors flex items-center justify-between gap-3`;
+                btnSub.dataset.row = '';
                 btnSub.innerHTML = subRowHtml(sub.name, sub.sci);
                 btnSub.onclick = () => {
                     closeModal('sub-modal');
@@ -738,7 +862,15 @@
                     x.title = 'Remove this added group';
                     x.setAttribute('aria-label', 'Remove ' + sub.name);
                     x.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-xmark"/></svg>';
-                    x.onclick = () => { removeCustomSub(group, sub); wrap.remove(); };
+                    x.onclick = () => {
+                        // keep focus in the menu: on the next row, or the previous one if this was the last
+                        const rows = [...list.querySelectorAll('[data-row]')];
+                        const i = rows.indexOf(btnSub);
+                        removeCustomSub(group, sub);
+                        wrap.remove();
+                        const to = rows[i + 1] || rows[i - 1];
+                        if (to) to.focus(); else openModal('sub-modal');
+                    };
                     wrap.append(btnSub, x);
                     list.appendChild(wrap);
                 } else {
@@ -747,7 +879,7 @@
             });
 
             showLiveTaxonNames(list, group);
-            modal.classList.remove('hidden');
+            openModal('sub-modal', list.querySelector('[data-row]'));
         }
 
         function handleTaxonSearch(query) {
@@ -763,16 +895,19 @@
                 try {
                     const res = await fetch(`https://api.inaturalist.org/v1/taxa?q=${encodeURIComponent(query)}&per_page=8`);
                     const data = await res.json();
+                    // the box was cleared or changed while this answer was on its way
+                    if (document.getElementById('custom-taxon-search').value !== query) return;
 
                     if (data.results && data.results.length > 0) {
                         dropdown.innerHTML = '';
                         data.results.forEach(taxon => {
-                            const item = document.createElement('div');
-                            item.className = 'p-2.5 hover:bg-muted/10 cursor-pointer flex items-center gap-2 border-b border-line last:border-0';
+                            const item = document.createElement('button');
+                            item.type = 'button';
+                            item.className = 'w-full text-left p-2.5 hover:bg-muted/10 focus:bg-muted/10 cursor-pointer flex items-center gap-2 border-b border-line last:border-0';
 
                             const imgUrl = taxon.default_photo ? taxon.default_photo.square_url : svgPlaceholder(40, 40, '');
                             item.innerHTML = `
-                                <img src="${escapeHtml(imgUrl)}" class="w-8 h-8 object-cover bg-muted/20">
+                                <img src="${escapeHtml(imgUrl)}" alt="" class="w-8 h-8 object-cover bg-muted/20">
                                 <div class="flex-1 min-w-0">
                                     <p class="font-semibold text-xs text-fg truncate">${escapeHtml(taxon.name)}</p>
                                     <p class="text-xs text-muted truncate">${escapeHtml(taxon.preferred_common_name || '')} - Rank: ${escapeHtml(taxon.rank)}</p>
@@ -781,7 +916,9 @@
                             `;
                             item.onclick = () => {
                                 dropdown.classList.add('hidden');
-                                document.getElementById('custom-taxon-search').value = '';
+                                const box = document.getElementById('custom-taxon-search');
+                                box.value = '';
+                                box.focus();   // stays here if the post is refused; moves on to the next observation if not
                                 if (queueSubmission({ name: taxon.name, taxonId: taxon.id, expect: [taxon.name] })) rememberTypedTaxon(taxon);
                             };
                             dropdown.appendChild(item);
@@ -795,6 +932,29 @@
                 }
             }, 300);
         }
+
+        // Down (or Enter) from the box moves into the results; Up/Down move between them; Enter on a result posts it.
+        // Up from the first result goes back to the box.
+        function taxonSearchKeydown(e) {
+            const box = document.getElementById('custom-taxon-search');
+            const dropdown = document.getElementById('taxon-search-results');
+            const items = dropdown.classList.contains('hidden') ? [] : [...dropdown.querySelectorAll('button')];
+            if (!items.length) return;
+            const at = items.indexOf(document.activeElement);
+            let to = null;
+            if (e.key === 'ArrowDown' || (e.key === 'Enter' && e.target === box)) to = at < 0 ? items[0] : items[Math.min(at + 1, items.length - 1)];
+            else if (e.key === 'ArrowUp' && at >= 0) to = at === 0 ? box : items[at - 1];
+            else if (e.key === 'Home' && at >= 0) to = items[0];
+            else if (e.key === 'End' && at >= 0) to = items[items.length - 1];
+            if (!to) return;
+            e.preventDefault();
+            to.focus();
+        }
+
+        // the results close once focus leaves the search box and its results
+        document.addEventListener('focusin', e => {
+            if (!e.target.closest('#taxon-search-combo')) document.getElementById('taxon-search-results').classList.add('hidden');
+        });
 
         async function validateTokenAndFetch() {
             const authDot = document.getElementById('auth-dot');
@@ -857,7 +1017,10 @@
                 reset = false;
                 state.loading = true;
                 if (resetPage) state.cursor = null;
-                state.page = resetPage ? 1 : state.page + 1;
+                // oldest first pages by number, and every observation you identify drops out of the results, so
+                // page 2 would start past ones you never saw: start at page 1 each time and let the seen filter
+                // skip what you handled (unless the last load stopped part-way through a run of seen ones)
+                state.page = (resetPage || (state.oldestFirst && !state.scanMore)) ? 1 : state.page + 1;
                 try { await loadObservationPage(); } finally { state.loading = false; }
             } while (state.refetchQueued);
         }
@@ -940,19 +1103,35 @@
             }
         }
 
+        // One clear panel instead of placeholder data: what happened, which filters caused it, and what to do
+        function setEmptyState(on) {
+            document.body.classList.toggle('queue-empty', on);
+            document.getElementById('empty-state').hidden = !on;
+            document.getElementById('obs-details').classList.toggle('hidden', on);
+            document.getElementById('obs-inat-link').classList.toggle('hidden', on);
+        }
+
+        function filterSummary() {
+            const quality = { needs_id: 'Needs ID', research: 'Research grade', any: 'Needs ID or research grade' }[state.quality] || state.quality;
+            const parts = [state.mode === 'set' ? `${state.setTaxonName || 'your chosen taxon'}` : 'Unknowns', quality];
+            if (state.skipDays > 0) parts.push(`uploaded more than ${state.skipDays} day${state.skipDays === 1 ? '' : 's'} ago`);
+            parts.push(state.placeId ? 'in your chosen places' : 'anywhere');
+            return parts.join(', ');
+        }
+
         function showEmptyQueueState() {
-            setCarouselPhoto(svgPlaceholder(600, 400, 'Queue empty'));
+            state.shownAt = Infinity;
+            closeIdentifySheet();
+            setCarouselPhoto(svgPlaceholder(600, 400, ''));
             document.getElementById('modal-zoomed-img').src = '';
-            document.getElementById('obs-id-badge').textContent = '#------';
-            document.getElementById('obs-user').textContent = state.scanMore ? 'Still scanning past observations you have seen' : 'All observations triaged';
+            setEmptyState(true);
+            document.getElementById('obs-id-badge').textContent = 'No observations';
+            document.getElementById('obs-user').textContent = '';
             document.getElementById('obs-inat-link').href = '#';
-            document.getElementById('obs-place').textContent = 'No more items in queue';
-            document.getElementById('obs-date').textContent = '---';
-            document.getElementById('obs-license').textContent = '-';
-            document.getElementById('obs-desc-box').classList.add('hidden');
-            document.getElementById('obs-extra-box').classList.add('hidden');
-            document.getElementById('obs-map-section').classList.add('hidden');
-            document.getElementById('obs-identifications').innerHTML = '<span class="text-muted">None yet</span>';
+            document.getElementById('empty-title').textContent = state.scanMore ? 'Still scanning' : 'Nothing left to sort';
+            document.getElementById('empty-why').textContent = state.scanMore
+                ? `The last pages held only observations you have already seen. Refresh to keep looking. Filters: ${filterSummary()}.`
+                : `No observations match your filters right now: ${filterSummary()}. Refresh later, or widen the filters.`;
             const audio = document.getElementById('obs-audio');
             audio.pause();
             audio.removeAttribute('src');
@@ -961,11 +1140,14 @@
             document.getElementById('session-progress-label').textContent = '0 / 0';
             document.getElementById('session-progress-bar').style.width = '0%';
             document.getElementById('queue-status').textContent = state.scanMore
-                ? `${modeLabel()}: nothing new in the last pages. Click Refresh to keep scanning.`
-                : `${modeLabel()}: queue empty. Click Refresh.`;
+                ? `${modeLabel()}: nothing new in the last pages`
+                : `${modeLabel()}: nothing to sort`;
         }
 
         function renderCurrentObservation() {
+            // the look guard starts over when the next observation's photo appears, not when the last one did,
+            // so a second quick tap or key press cannot act on an observation that is still loading
+            state.shownAt = Infinity;
             if (!state.observations.length || state.currentIndex >= state.observations.length) {
                 // nothing is actionable while the next batch loads
                 document.getElementById('carousel-loader').classList.remove('hidden');
@@ -976,6 +1158,8 @@
             const obs = state.observations[state.currentIndex];
             if (state.stagedFor !== null && state.stagedFor !== obs.id) clearStaged();
             state.currentPhotoIndex = 0;
+            setEmptyState(false);
+            showNewObservationTop();
 
             document.getElementById('obs-id-badge').textContent = `#${obs.id}`;
             document.getElementById('obs-user').textContent = obs.user ? obs.user.login : 'Unknown user';
@@ -1436,6 +1620,8 @@
             state.observationMap = L.map(mapElement, {
                 zoomControl: true,
                 scrollWheelZoom: false,
+                dragging: !L.Browser.mobile,   // on a phone a thumb on the map scrolls the page; zoom buttons still work
+                tap: !L.Browser.mobile,
                 attributionControl: true
             }).setView([39.5, -98.35], 3);
             // OpenStreetMap refuses tile requests that carry no Referer (always the case for a page opened from disk),
@@ -1757,11 +1943,15 @@
                 batch: state.observations
             };
 
+            savePending(state.undoBuffer);
+            pendingSaved = !!readPending()[TAB_ID];
+
             showUndoToast(obs.id, annotations.length ? `${taxon.name} + ${annotations.map(a => a.value).join(', ')}` : taxon.name);
 
             markObservationTriagedLocally(obs.id);
             state.currentIndex++;
             renderCurrentObservation();
+            landFocus();
             return true;
         }
 
@@ -1811,6 +2001,7 @@
         let undoHideTimer = null;
         function hideUndoToast() {
             const toast = document.getElementById('undo-toast');
+            if (toast.contains(document.activeElement)) landFocus();
             toast.classList.add('translate-y-10', 'opacity-0');
             clearTimeout(undoHideTimer);
             undoHideTimer = setTimeout(() => toast.classList.add('hidden'), 300);
@@ -1823,6 +2014,7 @@
             const buffer = state.undoBuffer;
             if (!buffer) return;
             state.undoBuffer = null;
+            if (!takePending()) return;   // another tab already sent it; nothing to undo here
             state.triagedIds = state.triagedIds.filter(id => id !== buffer.obsId);
             store.set('inat_triaged_ids', JSON.stringify(state.triagedIds));
             updateStats();
@@ -1833,6 +2025,7 @@
                 updateAnnotationChips();
             }
 
+            landFocus();   // the Undo button is about to disappear
             if (state.loading) {
                 // a new batch is on its way; it will put this observation back at the front
                 state.pendingRestore = buffer.obs;
@@ -1850,13 +2043,54 @@
         // Every ID or vote is written to the outbox (localStorage) first, then sent.
         // Network errors and 5xx retry with backoff; 401 pauses until a new token is saved;
         // other 4xx are dropped because retrying cannot help.
-        function commitObservationNow(buffer) {
+        function outboxEntryFor(buffer) {
             const t = buffer.taxon;
-            enqueueOutbox(t.dqa
+            return t.dqa
                 ? { kind: 'dqa', obsId: buffer.obsId, metric: t.dqa.metric, agree: t.dqa.agree, name: t.name }
                 : { kind: 'id', obsId: buffer.obsId, taxonId: t.taxonId, name: t.name, expect: t.expect || [], needsConfirm: !!t.needsConfirm,
-                    annotations: (buffer.annotations || []).map(a => ({ ...a, done: false })), idDone: false });
+                    annotations: (buffer.annotations || []).map(a => ({ ...a, done: false })), idDone: false };
+        }
+
+        function commitObservationNow(buffer) {
+            // another tab already sent it from storage (this one was frozen past the undo window): do not send twice
+            if (!takePending()) return;
+            enqueueOutbox(outboxEntryFor(buffer));
             drainOutbox();
+        }
+
+        // The post waiting in the undo window is also written to storage, because phones can freeze and then
+        // discard a background tab without warning. If this tab never comes back to send it, the next page
+        // load (in any tab) sends it once the undo window is long gone.
+        const PENDING_KEY = 'inat_pending';
+        const PENDING_STALE_MS = 15000;
+        function readPending() { return store.getJson(PENDING_KEY, {}, isPlainObject); }
+        function savePending(buffer) {
+            const all = readPending();
+            all[TAB_ID] = { at: Date.now(), entry: outboxEntryFor(buffer) };
+            store.set(PENDING_KEY, JSON.stringify(all));
+        }
+        // removes this tab's waiting post; false if it was there before but another tab has taken it
+        function takePending() {
+            const all = readPending();
+            const had = !!all[TAB_ID];
+            delete all[TAB_ID];
+            store.set(PENDING_KEY, JSON.stringify(all));
+            return had || !pendingSaved;
+        }
+        let pendingSaved = false;   // storage accepted this tab's waiting post
+        function recoverPending() {
+            const all = readPending();
+            let found = false;
+            for (const [tab, p] of Object.entries(all)) {
+                if (tab === TAB_ID || !isPlainObject(p) || typeof p.at !== 'number' || Date.now() - p.at < PENDING_STALE_MS) continue;
+                delete all[tab];
+                if (isPlainObject(p.entry) && Number.isInteger(p.entry.obsId) && (p.entry.kind === 'id' || p.entry.kind === 'dqa')) {
+                    enqueueOutbox(p.entry);
+                    found = true;
+                }
+            }
+            store.set(PENDING_KEY, JSON.stringify(all));
+            if (found) { showNotice('Sent a post that was still waiting when the page was closed.', false, 6000); drainOutbox(); }
         }
 
         const TAB_ID = Math.random().toString(36).slice(2);
@@ -2194,10 +2428,13 @@
         function skipObservation() {
             const obs = currentObs();
             if (!obs) return;
+            // a double tap must not skip an observation whose photo has not appeared yet
+            if (state.shownAt === Infinity) return;
             clearStaged();
             markObservationTriagedLocally(obs.id);
             state.currentIndex++;
             renderCurrentObservation();
+            landFocus();
         }
 
         const DQA_ACTIONS = {
@@ -2378,7 +2615,7 @@
             document.getElementById('posts-inat-link').href = state.login
                 ? `https://www.inaturalist.org/identifications?user_id=${encodeURIComponent(state.login)}`
                 : 'https://www.inaturalist.org/identifications';
-            document.getElementById('posts-modal').classList.remove('hidden');
+            openModal('posts-modal');
         }
 
         // Asks iNaturalist what it currently shows as your identification on each recently posted observation
@@ -2442,7 +2679,8 @@
             document.getElementById('agreement-footer').style.display = required ? '' : 'none';
             document.getElementById('agreement-close').style.display = required ? 'none' : '';
             updateAgreementButton();
-            document.getElementById('agreement-modal').classList.remove('hidden');
+            // the dialog itself takes focus, so the text is read from the top before the controls
+            openModal('agreement-modal', required ? document.getElementById('agreement-modal') : null);
         }
 
         function acceptAgreement() {
@@ -2450,36 +2688,152 @@
             state.acknowledged = true;
             store.set('inat_ack', JSON.stringify({ v: ACK_VERSION, at: new Date().toISOString() }));
             agreementRequired = false;
-            document.getElementById('agreement-modal').classList.add('hidden');
+            closeModal('agreement-modal');
         }
 
+        // DOM order, so the last open one is the one on top
         const MODAL_IDS = ['sub-modal', 'settings-modal', 'image-modal', 'posts-modal', 'agreement-modal'];
+        const modalOpeners = {};   // modal id -> element that had focus when it opened, given focus back on close
+
+        const isShown = el => !!el && el.isConnected && el.getClientRects().length > 0;
+        const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+        const focusablesIn = root => [...root.querySelectorAll(FOCUSABLE)].filter(isShown);
+
+        // shows a dialog and moves focus into it; `target` is what gets focus (default: the first control)
+        function openModal(id, target) {
+            const modal = document.getElementById(id);
+            if (modal.classList.contains('hidden')) {
+                const active = document.activeElement;
+                modalOpeners[id] = active && active !== document.body && !modal.contains(active) ? active : null;
+                modal.classList.remove('hidden');
+            }
+            const el = target || focusablesIn(modal)[0] || modal;
+            el.focus({ preventScroll: el === modal });
+        }
+
+        function topModal() {
+            return [...MODAL_IDS].reverse().map(id => document.getElementById(id)).find(m => !m.classList.contains('hidden')) || null;
+        }
 
         function closeModal(id) {
             if (id === 'agreement-modal' && agreementRequired) return;   // must be accepted first
-            document.getElementById(id).classList.add('hidden');
+            const modal = document.getElementById(id);
+            if (modal.classList.contains('hidden')) return;
+            const hadFocus = modal.contains(document.activeElement);
+            modal.classList.add('hidden');
+            const opener = modalOpeners[id];
+            modalOpeners[id] = null;
+            if (!hadFocus) return;   // focus was already somewhere else on purpose
+            // give focus back to what opened it, or to the dialog still open underneath
+            const under = topModal();
+            if (opener && isShown(opener) && (!under || under.contains(opener))) opener.focus();
+            if (document.activeElement === opener && opener) return;
+            if (under) (focusablesIn(under)[0] || under).focus();
+            else landFocus();   // e.g. the photo is between images and cannot take focus right now
         }
-
-        function closeAllModals() { MODAL_IDS.forEach(closeModal); }
 
         function anyModalOpen() {
             return MODAL_IDS.some(id => !document.getElementById(id).classList.contains('hidden'));
         }
 
+        // After an action moves to another observation, focus goes to the observation number: nothing there
+        // can be activated by a stray Enter or Space, a screen reader announces the new number, and Tab
+        // carries on through the page in order.
+        // Phones and small tablets: the Identify panel is a sheet over the photo, opened from the bottom bar
+        const sheetQuery = window.matchMedia('(max-width: 1023px)');
+        function sheetMode() { return sheetQuery.matches; }
+        function sheetOpen() { return document.body.classList.contains('sheet-open'); }
+        function openIdentifySheet() {
+            if (!sheetMode() || !currentObs()) return;
+            document.body.classList.add('sheet-open');
+            document.getElementById('identify-open').setAttribute('aria-expanded', 'true');
+            const first = document.querySelector('#taxa-grid button');
+            if (first) first.focus({ preventScroll: true });
+        }
+        function closeIdentifySheet() {
+            if (!sheetOpen()) return;
+            const hadFocus = document.getElementById('identify-panel').contains(document.activeElement);
+            document.body.classList.remove('sheet-open');
+            document.getElementById('identify-open').setAttribute('aria-expanded', 'false');
+            if (hadFocus) document.getElementById('identify-open').focus({ preventScroll: true });
+        }
+        sheetQuery.addEventListener('change', () => { if (!sheetMode()) closeIdentifySheet(); });
+
+        // a new observation is on screen: close the sheet and bring the photo into view
+        function showNewObservationTop() {
+            if (!sheetMode()) return;
+            closeIdentifySheet();
+            const main = document.querySelector('main');
+            if (main.scrollTop) main.scrollTo({ top: 0 });
+        }
+
+        function landFocus() {
+            if (anyModalOpen()) return;
+            document.getElementById('obs-id-badge').focus({ preventScroll: true });
+        }
+
+        // Tab and Shift+Tab stay inside the dialog on top
+        function trapTab(e) {
+            const modal = topModal();
+            if (!modal) return false;
+            const items = focusablesIn(modal);
+            if (!items.length) { e.preventDefault(); modal.focus(); return true; }
+            const first = items[0], last = items[items.length - 1];
+            const inside = modal.contains(document.activeElement);
+            if (!inside || (e.shiftKey && (document.activeElement === first || document.activeElement === modal))) {
+                e.preventDefault();
+                (e.shiftKey ? last : first).focus();
+            } else if (!e.shiftKey && document.activeElement === last) {
+                e.preventDefault();
+                first.focus();
+            }
+            return true;
+        }
+
+        // Up/Down/Home/End move between the rows of the sub-group menu
+        function subMenuKeydown(e) {
+            const rows = [...document.querySelectorAll('#sub-modal-list [data-row]')];
+            const at = rows.indexOf(document.activeElement);
+            let next = -1;
+            if (e.key === 'ArrowDown') next = at < 0 ? 0 : Math.min(at + 1, rows.length - 1);
+            else if (e.key === 'ArrowUp') next = at < 0 ? 0 : Math.max(at - 1, 0);
+            else if (e.key === 'Home') next = 0;
+            else if (e.key === 'End') next = rows.length - 1;
+            if (next < 0 || !rows.length) return false;
+            e.preventDefault();
+            rows[next].focus();
+            return true;
+        }
+
         function handleKeyPress(e) {
             // leave browser shortcuts alone (Ctrl/Cmd + C, P, S, N, Z ...)
             if (e.ctrlKey || e.metaKey || e.altKey) return;
+            if (e.key === 'Tab') { trapTab(e); return; }
             // Escape works even from inside a text box (the place box handles its own dropdown first)
             if (e.key === 'Escape') {
                 const results = document.getElementById('taxon-search-results');
-                if (!results.classList.contains('hidden')) { results.classList.add('hidden'); return; }
-                closeAllModals();
+                if (!results.classList.contains('hidden')) {
+                    results.classList.add('hidden');
+                    if (results.contains(document.activeElement)) document.getElementById('custom-taxon-search').focus();
+                    return;
+                }
+                const open = topModal();
+                if (open) { closeModal(open.id); return; }   // one dialog per press, top first
+                if (sheetOpen()) { closeIdentifySheet(); return; }
+                // a second Escape leaves the search box, so the single-key shortcuts work again
+                if (e.target.id === 'custom-taxon-search') landFocus();
                 return;
             }
+            const modal = topModal();
+            if (modal && modal.id === 'sub-modal' && subMenuKeydown(e)) return;
             const tag = e.target.tagName;
             if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
-            if (e.key === 'ArrowLeft') { prevPhoto(); return; }
-            if (e.key === 'ArrowRight') { nextPhoto(); return; }
+            // photo arrows work on the page and in the zoomed photo, never behind another dialog
+            if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+                if (modal && modal.id !== 'image-modal') return;
+                if (e.key === 'ArrowLeft') prevPhoto(); else nextPhoto();
+                return;
+            }
 
             // everything below posts or hides an observation: no auto-repeat, never behind a dialog
             if (e.repeat || anyModalOpen()) return;
@@ -2932,7 +3286,7 @@
             updateModeUI();
             document.getElementById('input-oldest-first').checked = state.oldestFirst;
             document.getElementById('settings-triaged-count').textContent = state.triagedIds.length;
-            document.getElementById('settings-modal').classList.remove('hidden');
+            openModal('settings-modal', document.getElementById('input-api-token'));
         }
 
         function saveSettings() {
@@ -2981,7 +3335,7 @@
         }
 
         function openImageModal() {
-            document.getElementById('image-modal').classList.remove('hidden');
+            openModal('image-modal', document.getElementById('image-modal'));
         }
 
         init();
