@@ -716,11 +716,9 @@
             renderAnnotationChips();
             updateStats();
 
-            if (!state.token) {
-                openSettingsModal();
-            } else {
-                validateTokenAndFetch();
-            }
+            // load observations either way: browsing works without a token, so closing Settings never leaves an empty page
+            validateTokenAndFetch();
+            if (!state.token) openSettingsModal();
 
             window.addEventListener('keydown', handleKeyPress);
             // post a pending vote if the tab is closed inside the undo window
